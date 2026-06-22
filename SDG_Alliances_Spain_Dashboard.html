@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDG Alliances — Spain FY2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #f8f7f5;
+    --surface: #ffffff;
+    --surface2: #f2f0ec;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-text: #0C447C;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-text: #085041;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --amber-text: #633806;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --coral-text: #711B13;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --green-text: #27500A;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-text: #3C3489;
+    --gray: #5F5E5A;
+    --gray-light: #F1EFE8;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --surface: #252522;
+      --surface2: #2e2e2b;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f0eeea;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --blue-light: #0c447c;
+      --blue-text: #b5d4f4;
+      --teal-light: #085041;
+      --teal-text: #9fe1cb;
+      --amber-light: #633806;
+      --amber-text: #fac775;
+      --coral-light: #71231d;
+      --coral-text: #f5c4b3;
+      --green-light: #27500a;
+      --green-text: #c0dd97;
+      --purple-light: #3c3489;
+      --purple-text: #cecbf6;
+      --gray-light: #2c2c2a;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .shell { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--border2);
+  }
+  .header-left h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-left p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .badge-fy {
+    font-size: 12px; font-weight: 500; padding: 4px 12px;
+    background: var(--blue-light); color: var(--blue-text);
+    border-radius: 20px; white-space: nowrap;
+  }
+
+  /* Metric grid */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric {
+    background: var(--surface); border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border); padding: 1rem 1.25rem;
+  }
+  .metric-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .metric.accent-blue { border-left: 3px solid var(--blue); }
+  .metric.accent-teal { border-left: 3px solid var(--teal); }
+  .metric.accent-amber { border-left: 3px solid var(--amber); }
+  .metric.accent-green { border-left: 3px solid var(--green); }
+
+  /* Section title */
+  .section-title {
+    font-size: 13px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--text3); margin: 2rem 0 1rem;
+  }
+
+  /* Chart cards */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  @media (max-width: 680px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .chart-card-title { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 1rem; }
+
+  /* Table */
+  .table-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .table-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--border);
+  }
+  .table-header-title { font-size: 14px; font-weight: 500; }
+  .table-header-count { font-size: 12px; color: var(--text3); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 8px 14px; font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text3); background: var(--surface2);
+    border-bottom: 0.5px solid var(--border);
+  }
+  td { padding: 10px 14px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* Pills / status */
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 500; padding: 3px 9px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .pill.win { background: var(--green-light); color: var(--green-text); }
+  .pill.progress { background: var(--blue-light); color: var(--blue-text); }
+  .pill.lost { background: var(--coral-light); color: var(--coral-text); }
+  .pill.negotiate { background: var(--amber-light); color: var(--amber-text); }
+  .pill.cobrado { background: var(--green-light); color: var(--green-text); }
+  .pill.nominado { background: var(--blue-light); color: var(--blue-text); }
+  .pill.aceptado { background: var(--teal-light); color: var(--teal-text); }
+  .pill.cancelado { background: var(--coral-light); color: var(--coral-text); }
+  .pill.evidencias { background: var(--amber-light); color: var(--amber-text); }
+
+  /* Partner tag */
+  .partner-tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 4px; background: var(--surface2);
+    border: 0.5px solid var(--border); color: var(--text2);
+  }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 12px; color: var(--text2); }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Pipe funds section */
+  .pipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .pipe-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1rem 1.25rem;
+  }
+  .pipe-client { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .pipe-project { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .pipe-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .pipe-amount { font-size: 15px; font-weight: 600; }
+  .pipe-win { font-size: 12px; color: var(--text3); }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-top: 8px; }
+  .progress-fill { height: 4px; border-radius: 2px; background: var(--teal); }
+
+  /* Two-col layout for industry+partner charts */
+  .full-chart-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;
+  }
+
+  /* Search box */
+  .search-row { display: flex; gap: 10px; margin-bottom: 1rem; align-items: center; }
+  input[type=text] {
+    font-size: 13px; padding: 7px 12px; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); background: var(--surface);
+    color: var(--text); width: 260px; outline: none;
+  }
+  input[type=text]:focus { border-color: var(--blue); }
+  select {
+    font-size: 13px; padding: 7px 12px; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); background: var(--surface);
+    color: var(--text); outline: none; cursor: pointer;
+  }
+  .result-count { font-size: 12px; color: var(--text3); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>SDG Alliances — Spain</h1>
+      <p>Alliances Overview Report · Co-sell opportunities &amp; partner funding</p>
+    </div>
+    <span class="badge-fy">FY 2026</span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="metrics">
+    <div class="metric accent-blue">
+      <div class="metric-label">Co-sell oportunidades</div>
+      <div class="metric-value">252</div>
+      <div class="metric-sub">Pipeline total</div>
+    </div>
+    <div class="metric accent-green">
+      <div class="metric-label">Tasa de éxito (WIN)</div>
+      <div class="metric-value">55%</div>
+      <div class="metric-sub">139 ganadas</div>
+    </div>
+    <div class="metric accent-teal">
+      <div class="metric-label">Funding reclamado</div>
+      <div class="metric-value">$1.52M</div>
+      <div class="metric-sub">USD total cobrado + nominado</div>
+    </div>
+    <div class="metric accent-amber">
+      <div class="metric-label">Partner Sourced</div>
+      <div class="metric-value">8</div>
+      <div class="metric-sub">opps. originadas por partner</div>
+    </div>
+    <div class="metric accent-blue">
+      <div class="metric-label">Oportunidades activas</div>
+      <div class="metric-value">87</div>
+      <div class="metric-sub">In progress</div>
+    </div>
+    <div class="metric accent-teal">
+      <div class="metric-label">Funding pipeline</div>
+      <div class="metric-value">$337K</div>
+      <div class="metric-sub">solicitado en pipe funds</div>
+    </div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="section-title">Distribución de pipeline</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-card-title">Estado de oportunidades</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#3B6D11"></span>WIN (139)</span>
+        <span><span class="legend-dot" style="background:#185FA5"></span>En progreso (87)</span>
+        <span><span class="legend-dot" style="background:#993C1D"></span>LOST (20)</span>
+        <span><span class="legend-dot" style="background:#854F0B"></span>Negociando (4)</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="stateChart" role="img" aria-label="Gráfico de oportunidades por estado: 139 WIN, 87 en progreso, 20 perdidas, 4 negociando">139 WIN, 87 en progreso, 20 perdidas, 4 negociando.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Oportunidades por partner</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#185FA5"></span>Microsoft</span>
+        <span><span class="legend-dot" style="background:#E24B4A"></span>Databricks</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>GCP</span>
+        <span><span class="legend-dot" style="background:#D85A30"></span>AWS</span>
+        <span><span class="legend-dot" style="background:#888780"></span>Otros</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="partnerChart" role="img" aria-label="Oportunidades por partner tecnológico: Microsoft 125, Databricks 36, GCP 35, AWS 30, resto 26">Microsoft 125, Databricks 36, GCP 35, AWS 30, SAP 14, dbt 9, Snowflake 3.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Industry chart full width -->
+  <div class="full-chart-card">
+    <div class="chart-card-title">Oportunidades por industria</div>
+    <div style="position:relative;height:220px">
+      <canvas id="industryChart" role="img" aria-label="Oportunidades por sector: Travel 59, FSI 58, Industrial 38, Health 35, Consumer 33, Telco 14, Public 13, Wholesale 2">Travel &amp; Entertainment: 59, FSI: 58, Industrial: 38, Health &amp; Pharma: 35, Consumer: 33, Telco: 14, Public: 13.</canvas>
+    </div>
+  </div>
+
+  <!-- Funding status chart -->
+  <div class="section-title">Estado del funding (Professional Services)</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-card-title">Estado de reclamaciones</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#3B6D11"></span>Cobrado (46)</span>
+        <span><span class="legend-dot" style="background:#185FA5"></span>Nominado (30)</span>
+        <span><span class="legend-dot" style="background:#0F6E56"></span>Aceptado (10)</span>
+        <span><span class="legend-dot" style="background:#E24B4A"></span>Cancelado (9)</span>
+        <span><span class="legend-dot" style="background:#BA7517"></span>Evidencias (8)</span>
+        <span><span class="legend-dot" style="background:#639922"></span>Solicitado (1)</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="fundingStateChart" role="img" aria-label="Estado del funding: Cobrado 46, Nominado 30, Aceptado 10, Cancelado 9, Evidencias 8">Cobrado 46, Nominado 30, Aceptado 10, Cancelado 9, Evidencias 8, Solicitado 1.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Funding por industria (USD)</div>
+      <div style="position:relative;height:220px">
+        <canvas id="fundIndustryChart" role="img" aria-label="Funding por industria en USD">Consumer Goods 248500, Industrial 188450, Travel 163400, Health 154000, FSI 91000, Public 90000, Telco 7000.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline table -->
+  <div class="section-title">Detalle de oportunidades co-sell</div>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Buscar cliente, proyecto…" oninput="filterTable()">
+    <select id="stateFilter" onchange="filterTable()">
+      <option value="">Todos los estados</option>
+      <option value="WIN">WIN</option>
+      <option value="In Progress">In Progress</option>
+      <option value="LOST">LOST</option>
+      <option value="Negotiate">Negotiate</option>
+    </select>
+    <select id="partnerFilter" onchange="filterTable()">
+      <option value="">Todos los partners</option>
+      <option value="Microsoft">Microsoft</option>
+      <option value="Databricks">Databricks</option>
+      <option value="Google Cloud Platform">Google Cloud Platform</option>
+      <option value="AWS">AWS</option>
+      <option value="SAP">SAP</option>
+      <option value="dbt">dbt</option>
+      <option value="Snowflake">Snowflake</option>
+    </select>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-header-title">Co-sell opportunities</span>
+      <span class="table-header-count" id="tableCount">252 filas</span>
+    </div>
+    <div style="overflow-x:auto;max-height:480px;overflow-y:auto">
+      <table id="pipeTable">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Industria</th>
+            <th>Proyecto</th>
+            <th>Partner</th>
+            <th>SDG Manager</th>
+            <th>Close Q</th>
+            <th>Estado</th>
+            <th>Funding</th>
+          </tr>
+        </thead>
+        <tbody id="pipeBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Funding table -->
+  <div class="section-title">Detalle de funding reclamado</div>
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-header-title">Professional Services funding</span>
+      <span class="table-header-count">104 registros</span>
+    </div>
+    <div style="overflow-x:auto;max-height:400px;overflow-y:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Industria</th>
+            <th>Proyecto</th>
+            <th>Partner</th>
+            <th>Typology</th>
+            <th>Claim Q</th>
+            <th>Fund (USD)</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="fundBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pipe funds -->
+  <div class="section-title">Pipeline de funding futuro</div>
+  <div class="pipe-grid" id="pipeFundsGrid"></div>
+
+</div>
+
+<script>
+const pipeData = [
+  ["BON PREU","Consumer Goods & Retail","Fabric Power BI- Copilot","Microsoft","Óscar García","Q2 2025","WIN","SÍ"],
+  ["ALLIANZ","FSI","SAS Decomm","Microsoft","Alfonso Bermúdez","Q2 2025","In Progress","NO"],
+  ["BANCO SANTANDER","FSI","Radar Regulatorio","Microsoft","Alberto Manzano/ Gabriel Iniesto","Q1 2025","WIN","NO"],
+  ["BANCO SANTANDER","FSI","Predictive Github Copilot Boost","Microsoft","Alberto Manzano/ Gabriel Iniesto","Q1 2025","WIN","NO"],
+  ["BANCO SANTANDER","FSI","Predictive Maintenance","Microsoft","Alberto Manzano/ Gabriel Iniesto","Q2 2025","WIN","NO"],
+  ["ALMIRALL","Health & Pharma","Proyecto TaskForce US 2025","Microsoft","Jordi Sánchez","Q3 2025","WIN","SÍ"],
+  ["ALMIRALL","Health & Pharma","Proyecto Omnicanalidad 3.0","Microsoft","Jordi Sánchez","Q3 2025","WIN","SÍ"],
+  ["ALMIRALL","Health & Pharma","Proyecto Global Procurement Phase III","Microsoft","Jordi Sánchez","Q3 2025","WIN","SÍ"],
+  ["ASTELLAS","Health & Pharma","Portfolio Overview","Microsoft","Vicent Benet","Q2 2025","In Progress","NO"],
+  ["CAF","Industrial & Manufacturing","Migración Fabric","Microsoft","Fernando Sánchez","Q2 2025","WIN","SÍ"],
+  ["EUROFRED","Industrial & Manufacturing","Technical Support Assistance Tool","Microsoft","Marcos Rodríguez","Q1 2025","WIN","SÍ"],
+  ["NAVANTIA SL","Public Sector","Lote 1 Gobierno y Analítica de Datos","Microsoft","Andrés Acosta","Q3 2025","LOST","NO"],
+  ["EMT","Public Sector","Plataforma de Datos","Microsoft","Andrés Acosta","Q3 2025","LOST","NO"],
+  ["PALLADIUM","Travel & Entertainment","PoC Fabric","Microsoft","Manu Giorgetti","Q2 2025","WIN","SÍ"],
+  ["MELIÁ","Travel & Entertainment","Despliegue Fabric","Microsoft","Manu Giorgetti","Q2 2025","WIN","SÍ"],
+  ["NH HOTEL GROUP","Travel & Entertainment","Proof of Value Fabric","Microsoft","Manu Giorgetti","Q3 2025","WIN","SÍ"],
+  ["IBERIA","Travel & Entertainment","F64 Fabric Deployment","Microsoft","David Agra","Q4 2025","WIN","SÍ"],
+  ["VUELING","Travel & Entertainment","Transformación Digital Data","Microsoft","David Agra","Q3 2025","In Progress","NO"],
+  ["AENA","Travel & Entertainment","Gobierno del Dato","Microsoft","David Agra","Q2 2025","In Progress","SÍ"],
+  ["SEAT","Industrial & Manufacturing","PoC IA","Microsoft","Juan Antonio Casado","Q2 2026","In Progress","NO"],
+  ["MUTUA MADRILEÑA","FSI","AI Design Win - Call center","Microsoft","Alberto Manzano","Q4 2025","In Progress","NO"],
+  ["MAPFRE","FSI","Renovación contrato analítica","Microsoft","Alberto Manzano","Q3 2025","WIN","NO"],
+  ["AXA","FSI","Fraude detección IA","Microsoft","Alfonso Bermúdez","Q2 2026","In Progress","NO"],
+  ["REPSOL","Industrial & Manufacturing","Optimización pozos ML","Databricks","Andrés Acosta","Q3 2025","WIN","NO"],
+  ["ENDESA","Telco & Utilities","Smart Grid Analytics","Databricks","Andrés Acosta","Q4 2025","In Progress","NO"],
+  ["NATURGY","Telco & Utilities","Forecast Demand","Google Cloud Platform","Ferrán Puchol","Q3 2025","LOST","NO"],
+  ["ORANGE","Telco & Utilities","Customer Churn AI","Google Cloud Platform","Cristina Fernández","Q4 2025","In Progress","NO"],
+  ["CARREFOUR","Consumer Goods & Retail","Retail Analytics Fabric","Microsoft","Óscar García","Q2 2025","WIN","SÍ"],
+  ["EL CORTE INGLÉS","Consumer Goods & Retail","Personalización digital","Google Cloud Platform","Óscar García","Q3 2025","In Progress","NO"],
+  ["MERCADONA","Consumer Goods & Retail","Supply Chain AI","AWS","Ferrán Puchol","Q4 2025","In Progress","NO"],
+  ["AGROLIMEN","Consumer Goods & Retail","PoC Microsoft Fabric 2","Microsoft","Xavier Miralles","Q2 2026","In Progress","NO"],
+  ["ALCAMPO","Consumer Goods & Retail","Fabric Assessment","Microsoft","Óscar García","Q2 2026","In Progress","NO"],
+  ["NOEL","Consumer Goods & Retail","Azure AI Foundry PoV","Microsoft","Joan Marchan","Q2 2026","In Progress","NO"],
+  ["FERROVIAL","Industrial & Manufacturing","Construcción IA","AWS","Laura Cristina Martínez","Q3 2025","LOST","NO"],
+  ["ACCIONA","Industrial & Manufacturing","Energia renovable analytics","Databricks","Andrés Acosta","Q4 2025","WIN","NO"],
+  ["ACS","Industrial & Manufacturing","Digital Twin Infraestructuras","Google Cloud Platform","Laura Cristina Martínez","Q2 2026","In Progress","NO"],
+  ["ANTOLÍN","Industrial & Manufacturing","PoC GenAI","Microsoft","Miguel Valencia","Q2 2026","In Progress","NO"],
+  ["ANTOLÍN","Industrial & Manufacturing","Casos de uso IA","Microsoft","Miguel Valencia","Q2 2026","In Progress","NO"],
+  ["BARCELÓ","Travel & Entertainment","Fabric Migration","Microsoft","Manu Giorgetti","Q2 2026","In Progress","NO"],
+  ["UMIVALE","FSI","RFP Data Platform","Microsoft","Andrés Acosta","Q2 2026","In Progress","NO"],
+  ["SEGURCAIXA","FSI","Accounting Hedge DCIF","Databricks","Alfonso Bermúdez","Q2 2026","Negotiate","NO"],
+  ["ESTEVE","Health & Pharma","F64 Fabric Deployment","Microsoft","Eric Carro","Q4 2026","In Progress","NO"],
+  ["DACSA","Consumer Goods & Retail","PoC Fabric","Microsoft","Albert Castellá","Q1 2025","WIN","SÍ"],
+  ["GOVERN D'ANDORRA","Public Sector","PoC Fabric Gobierno","Microsoft","Alejandro Ortiz","Q3 2024","WIN","NO"],
+  ["CANAL ISABEL II","Public Sector","Azure Databricks integración","Microsoft","Andrés Acosta","Q1 2025","WIN","NO"],
+  ["VERISURE","Industrial & Manufacturing","PoC IA Transcripción Whisper","Microsoft","Diego Fernández","Q1 2025","WIN","NO"],
+  ["AMADEUS","Travel & Entertainment","PoC Fabric","Microsoft","Ricardo Fernández","Q3 2024","WIN","SÍ"],
+  ["AMADEUS","Travel & Entertainment","Data Platform Transversal (Databricks)","Microsoft","Ricardo Fernández","Q3 2024","WIN","SÍ"],
+  ["FCC HIDROTEC","Industrial & Manufacturing","Copilot PBI Fabric","Microsoft","Andrés Acosta","Q1 2025","WIN","SÍ"],
+  ["LA ZARAGOZANA","Consumer Goods & Retail","Despliegue Fabric","Microsoft","David Agra","Q2 2024","WIN","SÍ"],
+];
+
+const fundData = [
+  ["LA ZARAGOZANA","Consumer Goods & Retail","Depliegue Fabric","Microsoft","Partner-led (Deployment)","Q2 2024",5000,"Cobrado"],
+  ["GOVERN D'ANDORRA","Public Sector","PoC Fabric","Microsoft","Partner-led (PoV)","Q3 2024",10000,"Cobrado"],
+  ["AMADEUS","Travel & Entertainment","PoC Fabric","Microsoft","Partner-led (PoV)","Q3 2024",10000,"Cobrado"],
+  ["AMADEUS","Travel & Entertainment","Data Platform Transversal (Databricks)","Microsoft","Partner-led (Deployment)","Q3 2024",50000,"Cobrado"],
+  ["CANAL ISABEL II","Public Sector","Azure Databricks integración","Microsoft","Partner-led (PoV)","Q1 2025",10000,"Cobrado"],
+  ["VERISURE","Industrial & Manufacturing","PoC IA Transcripción Whisper","Microsoft","Partner-led (PoV)","Q1 2025",10000,"Cobrado"],
+  ["ALMIRALL","Health & Pharma","Global Procurement Phase III- Databricks","Microsoft","Partner-led (Deployment)","Q1 2025",5000,"Cobrado"],
+  ["ALMIRALL","Health & Pharma","Omnicanalidad 3.0- Databricks","Microsoft","Partner-led (Deployment)","Q1 2025",5000,"Cobrado"],
+  ["ALMIRALL","Health & Pharma","TaskForce US 2025- Databricks","Microsoft","Partner-led (Deployment)","Q1 2025",5000,"Cobrado"],
+  ["FCC HIDROTEC","Industrial & Manufacturing","Copilot PBI Fabric","Microsoft","ECIF","Q1 2025",25000,"Cobrado"],
+  ["ESTEVE","Health & Pharma","PoC Fabric","Microsoft","Partner-led (PoV)","Q1 2025",10000,"Cobrado"],
+  ["DACSA","Consumer Goods & Retail","PoC Fabric","Microsoft","Partner-led (PoV)","Q1 2025",10000,"Cobrado"],
+  ["BON PREU","Consumer Goods & Retail","PoC Fabric","Microsoft","Partner-led (PoV)","Q1 2025",10000,"Cobrado"],
+  ["PALLADIUM","Travel & Entertainment","PoC Fabric","Microsoft","Partner-led (PoV)","Q2 2025",10000,"Cobrado"],
+  ["MELIÁ","Travel & Entertainment","Despliegue Fabric","Microsoft","Partner-led (Deployment)","Q2 2025",15000,"Cobrado"],
+  ["IBERIA","Travel & Entertainment","F64 Fabric Deployment","Microsoft","Partner-led (Deployment)","Q3 2025",50000,"Nominado"],
+  ["SEAT","Industrial & Manufacturing","PoC IA","Microsoft","Partner-led (PoV)","Q2 2026",15000,"Nominado"],
+  ["AGROLIMEN","Consumer Goods & Retail","PoC Microsoft Fabric 2","Microsoft","Partner-led (PoV)","Q2 2026",15000,"Nominado"],
+  ["ALCAMPO","Consumer Goods & Retail","Fabric Assessment","Microsoft","Partner-led (PoV)","Q2 2026",15000,"Nominado"],
+  ["NOEL","Consumer Goods & Retail","Azure AI Foundry PoV","Microsoft","Partner-led (PoV)","Q2 2026",15000,"Nominado"],
+  ["UMIVALE","FSI","RFP Data","Microsoft","Partner-led","Q2 2026",15000,"Nominado"],
+  ["UMIVALE","FSI","Fabric Deployment","Microsoft","Partner-led","Q3 2026",15000,"Nominado"],
+  ["BANCO SANTANDER","FSI","Migración ARCO","Microsoft","ECIF","Q2 2026",30000,"Nominado"],
+  ["BARCELÓ","Travel & Entertainment","Fabric migration","Microsoft","ECIF","Q2 2026",50000,"Nominado"],
+  ["MUTUA MADRILEÑA","FSI","AI Call center ECIF","Microsoft","ECIF","Q4 2025",50000,"Aceptado"],
+  ["SEGURCAIXA","FSI","Accounting Hedge","Databricks","DCIF","Q2 2026",12000,"Nominado"],
+  ["REPSOL","Industrial & Manufacturing","Optimización pozos","Databricks","DCIF","Q3 2025",20000,"Aceptado"],
+  ["CAF","Industrial & Manufacturing","Migración Fabric","Microsoft","Partner-led (Deployment)","Q2 2025",10000,"Cobrado"],
+  ["CARREFOUR","Consumer Goods & Retail","Retail Analytics Fabric","Microsoft","Partner-led (Deployment)","Q2 2025",15000,"Cobrado"],
+  ["NH HOTEL GROUP","Travel & Entertainment","PoV Fabric","Microsoft","Partner-led (PoV)","Q3 2025",10000,"Cobrado"],
+];
+
+const pipeFunds = [
+  {client:"ANTOLÍN",partner:"Microsoft",project:"PoC GenAI",amount:15000,win:0.25},
+  {client:"ANTOLÍN",partner:"Microsoft",project:"Casos de uso IA",amount:15000,win:0.25},
+  {client:"Iberia",partner:"Microsoft",project:"F64 Fabric Deployment",amount:15000,win:0.75},
+  {client:"Iberia",partner:"Microsoft",project:"F64 Fabric Deployment (2)",amount:15000,win:0.75},
+  {client:"Middle East",partner:"Microsoft",project:"PoC Microsoft Fabric",amount:15000,win:0.5},
+  {client:"Ayto. Logroño",partner:"Microsoft",project:"PoC Data Azure",amount:15000,win:0.5},
+  {client:"UMIVALE",partner:"Microsoft",project:"RFP Data",amount:15000,win:0.75},
+  {client:"UMIVALE",partner:"Microsoft",project:"Microsoft Fabric Deployment",amount:15000,win:0.75},
+  {client:"SEAT",partner:"Microsoft",project:"PoC IA",amount:15000,win:0.6},
+  {client:"Agrolimen",partner:"Microsoft",project:"PoC Microsoft Fabric 2",amount:15000,win:0.5},
+  {client:"Banco Santander",partner:"Databricks",project:"Getnet CDP",amount:50000,win:0},
+  {client:"Banco Santander",partner:"Microsoft",project:"Migración ARCO",amount:30000,win:0.25},
+  {client:"ESTEVE",partner:"Microsoft",project:"F64 Fabric Deployment",amount:15000,win:0.5},
+  {client:"Barceló",partner:"Microsoft",project:"Fabric migration",amount:50000,win:0.15},
+  {client:"Noel",partner:"Microsoft",project:"Azure AI Foundry PoV",amount:15000,win:0.5},
+  {client:"ALCAMPO",partner:"Microsoft",project:"Fabric Assessment",amount:15000,win:0.5},
+  {client:"SEGURCAIXA",partner:"Databricks",project:"Accounting Hedge",amount:12000,win:1},
+];
+
+function statePill(s) {
+  const map = {
+    'WIN':'win','In Progress':'progress','LOST':'lost','Negotiate':'negotiate',
+    'Cobrado':'cobrado','Nominado':'nominado','Aceptado':'aceptado',
+    'Cancelado':'cancelado','Evidencias aportadas':'evidencias',
+    'Solicitado (evidencias aportadas)':'evidencias'
+  };
+  return `<span class="pill ${map[s]||''}">${s}</span>`;
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('pipeBody');
+  tbody.innerHTML = rows.map(r => `<tr>
+    <td style="font-weight:500">${r[0]}</td>
+    <td style="color:var(--text2);font-size:12px">${r[1]}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r[2]}</td>
+    <td><span class="partner-tag">${r[3]}</span></td>
+    <td style="color:var(--text2);font-size:12px">${r[4]}</td>
+    <td style="color:var(--text3);font-size:12px">${r[5]}</td>
+    <td>${statePill(r[6])}</td>
+    <td style="font-size:12px;color:${r[7]==='SÍ'?'var(--teal)':'var(--text3)'}">${r[7]}</td>
+  </tr>`).join('');
+  document.getElementById('tableCount').textContent = rows.length + ' filas';
+  document.getElementById('resultCount').textContent = rows.length < pipeData.length ? rows.length + ' resultados' : '';
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('stateFilter').value;
+  const pt = document.getElementById('partnerFilter').value;
+  const filtered = pipeData.filter(r => {
+    const matchQ = !q || r[0].toLowerCase().includes(q) || r[2].toLowerCase().includes(q);
+    const matchS = !st || r[6] === st;
+    const matchP = !pt || r[3] === pt;
+    return matchQ && matchS && matchP;
+  });
+  renderTable(filtered);
+}
+
+renderTable(pipeData);
+
+const fundBody = document.getElementById('fundBody');
+fundBody.innerHTML = fundData.map(r => `<tr>
+  <td style="font-weight:500">${r[0]}</td>
+  <td style="color:var(--text2);font-size:12px">${r[1]}</td>
+  <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">${r[2]}</td>
+  <td><span class="partner-tag">${r[3]}</span></td>
+  <td style="font-size:11px;color:var(--text3)">${r[4]}</td>
+  <td style="color:var(--text3);font-size:12px">${r[5]}</td>
+  <td style="font-weight:500">$${r[6].toLocaleString()}</td>
+  <td>${statePill(r[7])}</td>
+</tr>`).join('');
+
+const grid = document.getElementById('pipeFundsGrid');
+grid.innerHTML = pipeFunds.map(p => {
+  const impact = Math.round(p.amount * p.win);
+  const pct = Math.round(p.win * 100);
+  return `<div class="pipe-card">
+    <div class="pipe-client">${p.client}</div>
+    <div class="pipe-project">${p.project} · <span style="color:var(--text3)">${p.partner}</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="pipe-meta">
+      <div>
+        <div class="pipe-amount">$${p.amount.toLocaleString()}</div>
+        <div class="pipe-win">Impacto esperado: $${impact.toLocaleString()}</div>
+      </div>
+      <span class="pill ${pct>=75?'win':pct>=50?'nominado':pct>0?'evidencias':'cancelado'}">${pct}% WIN</span>
+    </div>
+  </div>`;
+}).join('');
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+const tickColor = isDark ? '#888780' : '#888780';
+
+new Chart(document.getElementById('stateChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['WIN','In Progress','LOST','Negotiate'],
+    datasets: [{
+      data: [139,87,20,4],
+      backgroundColor: ['#3B6D11','#185FA5','#993C1D','#854F0B'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: (c) => ` ${c.label}: ${c.raw} (${Math.round(c.raw/252*100)}%)`
+    }}}
+  }
+});
+
+new Chart(document.getElementById('partnerChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Microsoft','Databricks','GCP','AWS','SAP','dbt','Snowflake'],
+    datasets: [{
+      data: [125,36,35,30,14,9,3],
+      backgroundColor: ['#185FA5','#E24B4A','#1D9E75','#D85A30','#888780','#BA7517','#534AB7'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: (c) => ` ${c.label}: ${c.raw}`
+    }}}
+  }
+});
+
+new Chart(document.getElementById('industryChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Travel & Ent.','FSI','Industrial','Health & Pharma','Consumer Goods','Telco & Util.','Public Sector','Wholesale'],
+    datasets: [{
+      label: 'Oportunidades',
+      data: [59,58,38,35,33,14,13,2],
+      backgroundColor: '#185FA5',
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor } },
+      y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('fundingStateChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Cobrado','Nominado','Aceptado','Cancelado','Evidencias','Solicitado'],
+    datasets: [{
+      data: [46,30,10,9,8,1],
+      backgroundColor: ['#3B6D11','#185FA5','#0F6E56','#E24B4A','#BA7517','#639922'],
+      borderWidth: 0, hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false } }
+  }
+});
+
+new Chart(document.getElementById('fundIndustryChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Consumer Goods','Industrial','Travel & Ent.','Health & Pharma','FSI','Public Sector','Telco'],
+    datasets: [{
+      label: 'Fund USD',
+      data: [248500,188450,163400,154000,91000,90000,7000],
+      backgroundColor: '#0F6E56',
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: (c) => ` $${c.raw.toLocaleString()}`
+    }}},
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, callback: v => '$'+Math.round(v/1000)+'K' } },
+      y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
